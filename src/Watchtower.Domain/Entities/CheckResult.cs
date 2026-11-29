@@ -14,7 +14,7 @@ public class CheckResult
 
     public static CheckResult Success(Guid siteId, DateTime checkedAtUtc, int statusCode, int latencyMs)
     {
-        Validate(siteId, latencyMs);
+        Validate(siteId, checkedAtUtc, latencyMs);
         return new CheckResult
         {
             Id = Guid.NewGuid(),
@@ -29,7 +29,7 @@ public class CheckResult
     public static CheckResult Failure(Guid siteId, DateTime checkedAtUtc, int latencyMs,
                                       int? statusCode, string errorMessage)
     {
-        Validate(siteId, latencyMs);
+        Validate(siteId, checkedAtUtc, latencyMs);
         return new CheckResult
         {
             Id = Guid.NewGuid(),
@@ -42,10 +42,12 @@ public class CheckResult
         };
     }
 
-    private static void Validate(Guid siteId, int latencyMs)
+    private static void Validate(Guid siteId, DateTime checkedAtUtc, int latencyMs)
     {
         if (siteId == Guid.Empty)
             throw new ArgumentException("MonitoredSiteId is required.", nameof(siteId));
+        if (checkedAtUtc.Kind != DateTimeKind.Utc)
+            throw new ArgumentException("Check time must be UTC.", nameof(checkedAtUtc));
         if (latencyMs < 0)
             throw new ArgumentException("Latency cannot be negative.", nameof(latencyMs));
     }
