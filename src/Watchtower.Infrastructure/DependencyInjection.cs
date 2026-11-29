@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Watchtower.Infrastructure.Persistence;
+using Watchtower.Application.Common.Interfaces;
+using Watchtower.Infrastructure.Security;
 
 namespace Watchtower.Infrastructure;
 
@@ -11,6 +13,8 @@ public static class DependencyInjection
     {
         services.AddDbContext<WatchtowerDbContext>(options =>
             options.UseNpgsql(connectionString));
+
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
 
         return services;
     }
