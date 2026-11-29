@@ -18,6 +18,9 @@ public class Incident
         if (siteId == Guid.Empty)
             throw new ArgumentException("MonitoredSiteId is required.", nameof(siteId));
 
+        if (startedAtUtc.Kind != DateTimeKind.Utc)
+            throw new ArgumentException("Start time must be UTC.", nameof(startedAtUtc));
+
         return new Incident
         {
             Id = Guid.NewGuid(),
@@ -29,6 +32,9 @@ public class Incident
 
     public bool Resolve(DateTime resolvedAtUtc)
     {
+        if (resolvedAtUtc.Kind != DateTimeKind.Utc)
+            throw new ArgumentException("Resolve time must be UTC.", nameof(resolvedAtUtc));
+
         if (!IsOpen)
             return false;
 
