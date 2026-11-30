@@ -1,0 +1,9 @@
+﻿using Watchtower.Domain.Entities;
+
+namespace Watchtower.Application.Common.Interfaces;
+
+public interface IAppUserRepository
+{
+    Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken);
+    Task AddAsync(AppUser user, CancellationToken cancellationToken);
+}

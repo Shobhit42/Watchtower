@@ -20,9 +20,11 @@ public class AppUser
         return new AppUser
         {
             Id = Guid.NewGuid(),
-            Email = email.Trim().ToLowerInvariant(),
+            Email = NormalizeEmail(email),
             PasswordHash = passwordHash,
             CreatedAtUtc = DateTime.UtcNow
         };
     }
+
+    public static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 }
