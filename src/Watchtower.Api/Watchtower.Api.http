@@ -1,6 +1,22 @@
 @Watchtower.Api_HostAddress = http://localhost:5120
 
-GET {{Watchtower.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 1. Register: expect 201
+POST {{Watchtower.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
 
-###
+{ "email": "bob@mail.com", "password": "Secret123!" }
+
+### 2. Same email, different case: expect 409
+POST {{Watchtower.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "  BOB@Mail.com ", "password": "Secret123!" }
+
+### 3. Bad input: expect 400 with both errors
+POST {{Watchtower.Api_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "not-an-email", "password": "short" }
+
+### 4. The OpenAPI menu
+GET {{Watchtower.Api_HostAddress}}/openapi/v1.json
