@@ -20,3 +20,21 @@ Content-Type: application/json
 
 ### 4. The OpenAPI menu
 GET {{Watchtower.Api_HostAddress}}/openapi/v1.json
+
+### 5. Login: expect 200 with a token
+POST {{Watchtower.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "bob@mail.com", "password": "Secret123!" }
+
+### 6. Wrong password: expect 401
+POST {{Watchtower.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "bob@mail.com", "password": "wrong-password" }
+
+### 7. Unknown email: expect the same 401
+POST {{Watchtower.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "nobody@mail.com", "password": "wrong-password" }

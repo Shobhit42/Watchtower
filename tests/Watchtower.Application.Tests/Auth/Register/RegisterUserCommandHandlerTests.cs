@@ -1,6 +1,6 @@
 using Watchtower.Application.Auth.Register;
 using Watchtower.Application.Common.Exceptions;
-using Watchtower.Application.Common.Interfaces;
+using Watchtower.Application.Tests.Fakes;
 using Watchtower.Domain.Entities;
 
 namespace Watchtower.Application.Tests.Auth.Register;
@@ -54,39 +54,5 @@ public class RegisterUserCommandHandlerTests
 
         await Assert.ThrowsAsync<ConflictException>(() =>
             _handler.Handle(new RegisterUserCommand("bob@mail.com", "Secret123!"), CancellationToken.None));
-    }
-
-    private sealed class FakeAppUserRepository : IAppUserRepository
-    {
-        public List<AppUser> Saved { get; } = [];
-        public bool ThrowConflictOnAdd { get; set; }
-
-        public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken)
-        {
-            var normalized = AppUser.NormalizeEmail(email);
-            return Task.FromResult(Saved.Any(u => u.Email == normalized));
-        }
-
-        public Task AddAsync(AppUser user, CancellationToken cancellationToken)
-        {
-            if (ThrowConflictOnAdd)
-                throw new ConflictException("Email is already registered.");
-
-            Saved.Add(user);
-            return Task.CompletedTask;
-        }
-    }
-
-    private sealed class FakePasswordHasher : IPasswordHasher
-    {
-        public int HashCalls { get; private set; }
-
-        public string Hash(string password)
-        {
-            HashCalls++;
-            return "hashed:" + password;
-        }
-
-        public bool Verify(string password, string passwordHash) => passwordHash == "hashed:" + password;
     }
 }

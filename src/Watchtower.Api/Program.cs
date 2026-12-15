@@ -13,6 +13,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
+builder.Services.AddJwtTokens(builder.Configuration);
 
 var app = builder.Build();
 

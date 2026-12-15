@@ -1,5 +1,6 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Watchtower.Application.Auth.Login;
 using Watchtower.Application.Auth.Register;
 
 
@@ -13,6 +14,13 @@ namespace Watchtower.Api.Controllers
         public AuthController(ISender sender) 
         {
             _sender = sender;
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> Login(LoginUserCommand command, CancellationToken ct)
+        {
+            var result = await _sender.Send(command, ct);
+            return Ok(result);
         }
 
         [HttpPost("register")]

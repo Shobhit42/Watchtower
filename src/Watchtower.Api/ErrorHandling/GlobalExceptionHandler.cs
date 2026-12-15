@@ -31,6 +31,12 @@ namespace Watchtower.Api.ErrorHandling
                     Title = "Conflict",
                     Detail = conflict.Message
                 },
+                InvalidCredentialsException invalid => new ProblemDetails
+                {
+                    Status = StatusCodes.Status401Unauthorized,
+                    Title = "Unauthorized",
+                    Detail = invalid.Message
+                },
                 _ => null
             };
 
