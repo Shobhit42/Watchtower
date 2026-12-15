@@ -6,4 +6,5 @@ public interface IAppUserRepository
 {
     Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken);
     Task AddAsync(AppUser user, CancellationToken cancellationToken);
+    Task<AppUser?> GetByEmailAsync(string email, CancellationToken cancellationToken);
 }

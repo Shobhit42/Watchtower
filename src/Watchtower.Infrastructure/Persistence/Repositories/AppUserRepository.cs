@@ -38,4 +38,9 @@ public sealed class AppUserRepository : IAppUserRepository
             throw new ConflictException("Email is already registered.");
         }
     }
+    public Task<AppUser?> GetByEmailAsync(string email, CancellationToken cancellationToken)
+    {
+        var normalized = AppUser.NormalizeEmail(email);
+        return _db.AppUsers.AsNoTracking().SingleOrDefaultAsync(u => u.Email == normalized, cancellationToken);
+    }
 }
