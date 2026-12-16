@@ -1,3 +1,4 @@
+using Watchtower.Api.Authentication;
 using Watchtower.Api.ErrorHandling;
 using Watchtower.Application;
 using Watchtower.Infrastructure;
@@ -14,13 +15,16 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddJwtTokens(builder.Configuration);
+builder.Services.AddJwtAuthentication();
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
-app.Run();
+app.Run();
