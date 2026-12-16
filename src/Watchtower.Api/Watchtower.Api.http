@@ -38,3 +38,10 @@ POST {{Watchtower.Api_HostAddress}}/api/auth/login
 Content-Type: application/json
 
 { "email": "nobody@mail.com", "password": "wrong-password" }
+
+### 8. Who am I, no token: expect 401
+GET {{Watchtower.Api_HostAddress}}/api/auth/me
+
+### 9. Who am I, with a token: expect 200 (paste the accessToken from request 5, don't commit it)
+GET {{Watchtower.Api_HostAddress}}/api/auth/me
+Authorization: Bearer PASTE_TOKEN_HERE
