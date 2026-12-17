@@ -11,13 +11,17 @@ public class LoginUserCommandHandlerTests
     private readonly FakeAppUserRepository _users = new();
     private readonly FakePasswordHasher _hasher = new();
     private readonly FakeAccessTokenGenerator _tokens = new();
+    private readonly FakeRefreshTokenGenerator _refreshTokens = new();
+    private readonly FakeRefreshTokenRepository _refreshTokenStore = new();
+    private readonly FixedClock _clock = new();
     private readonly LoginUserCommandHandler _handler;
     private readonly AppUser _bob = AppUser.Create("bob@mail.com", "hashed:Secret123!");
 
     public LoginUserCommandHandlerTests()
     {
         _users.Saved.Add(_bob);
-        _handler = new LoginUserCommandHandler(_users, _hasher, _tokens);
+        _handler = new LoginUserCommandHandler(
+            _users, _hasher, _tokens, _refreshTokens, _refreshTokenStore, _clock);
     }
 
     [Fact]
@@ -36,6 +40,7 @@ public class LoginUserCommandHandlerTests
             _handler.Handle(new LoginUserCommand("bob@mail.com", "wrong"), CancellationToken.None));
 
         Assert.Equal(0, _tokens.Calls);
+        Assert.Empty(_refreshTokenStore.Saved);
     }
 
     [Fact]
@@ -46,17 +51,30 @@ public class LoginUserCommandHandlerTests
 
         Assert.Equal(1, _hasher.HashCalls);
         Assert.Equal(0, _tokens.Calls);
+        Assert.Empty(_refreshTokenStore.Saved);
     }
 
-    private sealed class FakeAccessTokenGenerator : IAccessTokenGenerator
+    [Fact]
+    public async Task Handle_RightPassword_SavesOnlyTheHashOfTheRefreshToken()
     {
-        public static readonly DateTime Expires = new(2026, 1, 1, 12, 15, 0, DateTimeKind.Utc);
-        public int Calls { get; private set; }
+        var result = await _handler.Handle(new LoginUserCommand("bob@mail.com", "Secret123!"), CancellationToken.None);
 
-        public AccessToken Generate(AppUser user)
-        {
-            Calls++;
-            return new AccessToken("token-for:" + user.Id, Expires);
-        }
+        var saved = Assert.Single(_refreshTokenStore.Saved);
+        Assert.Equal("refresh-1", result.RefreshToken);
+        Assert.Equal("hash-of:refresh-1", saved.TokenHash);
+        Assert.Equal(_bob.Id, saved.UserId);
+        Assert.Equal(_clock.Now.AddDays(7), saved.ExpiresAtUtc);
     }
-}
+
+    [Fact]
+    public async Task Handle_TwoLogins_StartTwoFamilies()
+    {
+        var command = new LoginUserCommand("bob@mail.com", "Secret123!");
+
+        await _handler.Handle(command, CancellationToken.None);
+        await _handler.Handle(command, CancellationToken.None);
+
+        Assert.Equal(2, _refreshTokenStore.Saved.Count);
+        Assert.NotEqual(_refreshTokenStore.Saved[0].FamilyId, _refreshTokenStore.Saved[1].FamilyId);
+    }
+}

@@ -15,6 +15,7 @@ namespace Watchtower.Infrastructure.Persistence
         public DbSet<MonitoredSite> MonitoredSites => Set<MonitoredSite>();
         public DbSet<CheckResult> CheckResults => Set<CheckResult>();
         public DbSet<Incident> Incidents => Set<Incident>();
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

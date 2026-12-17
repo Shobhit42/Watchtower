@@ -1,3 +1,3 @@
-﻿namespace Watchtower.Application.Auth.Login;
+namespace Watchtower.Application.Auth.Login;
 
-public sealed record LoginResult(string AccessToken, DateTime ExpiresAtUtc);
+public sealed record LoginResult(string AccessToken, DateTime ExpiresAtUtc, string RefreshToken);
