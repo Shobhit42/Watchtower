@@ -21,6 +21,9 @@ internal sealed class FakeAppUserRepository : IAppUserRepository
         return Task.FromResult(Saved.SingleOrDefault(u => u.Email == normalized));
     }
 
+    public Task<AppUser?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        Task.FromResult(Saved.SingleOrDefault(u => u.Id == id));
+
     public Task AddAsync(AppUser user, CancellationToken cancellationToken)
     {
         if (ThrowConflictOnAdd)

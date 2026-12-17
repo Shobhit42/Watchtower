@@ -142,6 +142,52 @@ namespace Watchtower.Infrastructure.Persistence.Migrations
                     b.ToTable("MonitoredSites", (string)null);
                 });
 
+            modelBuilder.Entity("Watchtower.Domain.Entities.RefreshToken", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FamilyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("RevokedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime?>("UsedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FamilyId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RefreshTokens", (string)null);
+                });
+
             modelBuilder.Entity("Watchtower.Domain.Entities.CheckResult", b =>
                 {
                     b.HasOne("Watchtower.Domain.Entities.MonitoredSite", null)
@@ -161,6 +207,15 @@ namespace Watchtower.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Watchtower.Domain.Entities.MonitoredSite", b =>
+                {
+                    b.HasOne("Watchtower.Domain.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Watchtower.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("Watchtower.Domain.Entities.AppUser", null)
                         .WithMany()

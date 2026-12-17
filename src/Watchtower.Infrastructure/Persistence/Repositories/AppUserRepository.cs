@@ -21,6 +21,9 @@ public sealed class AppUserRepository : IAppUserRepository
         return _db.AppUsers.AnyAsync(u => u.Email == normalized, cancellationToken);
     }
 
+    public Task<AppUser?> GetByIdAsync(Guid id, CancellationToken cancellationToken) =>
+        _db.AppUsers.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id, cancellationToken);
+
     public async Task AddAsync(AppUser user, CancellationToken cancellationToken)
     {
         _db.AppUsers.Add(user);

@@ -45,3 +45,18 @@ GET {{Watchtower.Api_HostAddress}}/api/auth/me
 ### 9. Who am I, with a token: expect 200 (paste the accessToken from request 5, don't commit it)
 GET {{Watchtower.Api_HostAddress}}/api/auth/me
 Authorization: Bearer PASTE_TOKEN_HERE
+
+
+### 10. Refresh: expect 200 with two new tokens (paste the refreshToken from request 5, do not commit it)
+POST {{Watchtower.Api_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "PASTE_REFRESH_TOKEN_HERE" }
+
+### 11. Send request 10 again with the same token: expect 401, and the whole family is cancelled
+
+### 12. Logout: expect 204, then request 10 with the same token gives 401
+POST {{Watchtower.Api_HostAddress}}/api/auth/logout
+Content-Type: application/json
+
+{ "refreshToken": "PASTE_REFRESH_TOKEN_HERE" }

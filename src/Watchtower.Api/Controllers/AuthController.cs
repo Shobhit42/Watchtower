@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Watchtower.Application.Auth.Login;
+using Watchtower.Application.Auth.Logout;
+using Watchtower.Application.Auth.Refresh;
 using Watchtower.Application.Auth.Register;
 
 
@@ -22,6 +24,20 @@ namespace Watchtower.Api.Controllers
         {
             var result = await _sender.Send(command, ct);
             return Ok(result);
+        }
+
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh(RefreshSessionCommand command, CancellationToken ct)
+        {
+            var result = await _sender.Send(command, ct);
+            return Ok(result);
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout(LogoutCommand command, CancellationToken ct)
+        {
+            await _sender.Send(command, ct);
+            return NoContent();
         }
 
         [Authorize]
